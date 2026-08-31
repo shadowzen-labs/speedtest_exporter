@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/danopstech/speedtest_exporter/internal/exporter"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/shadowzen-labs/speedtest_exporter/internal/exporter"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -20,7 +20,14 @@ func main() {
 	port := flag.String("port", "9090", "listening port to expose metrics on")
 	serverID := flag.Int("server_id", -1, "Speedtest.net server ID to run test against, -1 will pick the closest server to your location")
 	serverFallback := flag.Bool("server_fallback", false, "If the server_id given is not available, should we fallback to closest available server")
+	logLevel := flag.String("log_level", "info", "log level: trace, debug, info, warn, error")
 	flag.Parse()
+
+	level, err := log.ParseLevel(*logLevel)
+	if err != nil {
+		log.Fatalf("invalid log_level %q: %s", *logLevel, err.Error())
+	}
+	log.SetLevel(level)
 
 	exporter, err := exporter.New(*serverID, *serverFallback)
 	if err != nil {

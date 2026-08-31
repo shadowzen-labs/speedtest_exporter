@@ -1,21 +1,24 @@
 <p align=center>
-  <img alt=logo src="https://github.com/danopstech/speedtest_exporter/raw/main/.docs/assets/logo.jpg" height=150 />
+  <img alt=logo src="https://github.com/shadowzen-labs/speedtest_exporter/raw/main/.docs/assets/logo.jpg" height=150 />
   <h3 align=center>Speedtest Prometheus Exporter</h3>
 </p>
 
 ---
 A [Speedtest](https://www.speedtest.net) exporter for Prometheus.
 
-[![goreleaser](https://github.com/danopstech/speedtest_exporter/actions/workflows/release.yaml/badge.svg)](https://github.com/danopstech/speedtest_exporter/actions/workflows/release.yaml)
-[![build](https://github.com/danopstech/speedtest_exporter/actions/workflows/build.yaml/badge.svg)](https://github.com/danopstech/speedtest_exporter/actions/workflows/build.yaml)
-[![License](https://img.shields.io/github/license/danopstech/speedtest_exporter)](/LICENSE)
-[![Release](https://img.shields.io/github/release/danopstech/speedtest_exporter.svg)](https://github.com/danopstech/speedtest_exporter/releases/latest)
-[![Docker](https://img.shields.io/docker/pulls/danopstech/speedtest_exporter)](https://hub.docker.com/r/danopstech/speedtest_exporter)
-![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/danopstech/speedtest_exporter)
+[![release](https://github.com/shadowzen-labs/speedtest_exporter/actions/workflows/release.yaml/badge.svg)](https://github.com/shadowzen-labs/speedtest_exporter/actions/workflows/release.yaml)
+[![build](https://github.com/shadowzen-labs/speedtest_exporter/actions/workflows/build.yaml/badge.svg)](https://github.com/shadowzen-labs/speedtest_exporter/actions/workflows/build.yaml)
+[![License](https://img.shields.io/github/license/shadowzen-labs/speedtest_exporter)](/LICENSE)
+[![Release](https://img.shields.io/github/release/shadowzen-labs/speedtest_exporter.svg)](https://github.com/shadowzen-labs/speedtest_exporter/releases/latest)
+![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/shadowzen-labs/speedtest_exporter)
 ![os/arch](https://img.shields.io/badge/os%2Farch-amd64-yellow)
 ![os/arch](https://img.shields.io/badge/os%2Farch-arm64-yellow)
-![os/arch](https://img.shields.io/badge/os%2Farch-armv7-yellow)
-[![Go Report Card](https://goreportcard.com/badge/github.com/danopstech/speedtest_exporter)](https://goreportcard.com/report/github.com/danopstech/speedtest_exporter)
+[![Go Report Card](https://goreportcard.com/badge/github.com/shadowzen-labs/speedtest_exporter)](https://goreportcard.com/report/github.com/shadowzen-labs/speedtest_exporter)
+
+This is a maintained fork of [`danopstech/speedtest_exporter`](https://github.com/danopstech/speedtest_exporter),
+originally created by [Daniel Willcocks](https://github.com/dwillcocks) and released under
+the GNU GPL v3. This fork keeps the exporter current with recent `speedtest-go` releases
+and publishes maintained binaries and GHCR container images.
 
 ## Usage:
 
@@ -26,6 +29,8 @@ A [Speedtest](https://www.speedtest.net) exporter for Prometheus.
 ```bash
 $ ./speedtest_exporter --help
 Usage of speedtest_exporter
+  -log_level string
+        log level: trace, debug, info, warn, error (default "info")
   -port string
         listening port to expose metrics on (default "9090")
   -server_fallback
@@ -37,7 +42,7 @@ Usage of speedtest_exporter
 
 ### Binaries
 
-For pre-built binaries please take a look at the [releases](https://github.com/danopstech/speedtest_exporter/releases).
+For pre-built binaries please take a look at the [releases](https://github.com/shadowzen-labs/speedtest_exporter/releases).
 
 ```bash
 ./speedtest_exporter [flags]
@@ -45,15 +50,15 @@ For pre-built binaries please take a look at the [releases](https://github.com/d
 
 ### Docker
 
-Docker Images can be found at [GitHub Container Registry](https://github.com/orgs/danopstech/packages/container/package/speedtest_exporter) & [Dockerhub](https://hub.docker.com/r/danopstech/speedtest_exporter).
+Docker images are published to [GitHub Container Registry](https://github.com/orgs/shadowzen-labs/packages/container/package/speedtest_exporter).
 
 Example:
 ```bash
-docker pull ghcr.io/danopstech/speedtest_exporter:latest
+docker pull ghcr.io/shadowzen-labs/speedtest_exporter:latest
 
 docker run \
   -p 9090:9090 \
-  ghcr.io/danopstech/speedtest_exporter:latest [flags]
+  ghcr.io/shadowzen-labs/speedtest_exporter:latest [flags]
 ```
 
 ### Setup Prometheus to scrape `speedtest_exporter`
@@ -76,7 +81,9 @@ scrape_configs
 ## Exported Metrics:
 
 ```
-# HELP speedtest_download_speed_Bps Last download speedtest result
+# HELP speedtest_download_bytes_per_second Last download speedtest result in bytes per second
+# TYPE speedtest_download_bytes_per_second gauge
+# HELP speedtest_download_speed_Bps DEPRECATED: last download speedtest result as megabits/s * 2^20 (kept for backward compatibility, use speedtest_download_bytes_per_second)
 # TYPE speedtest_download_speed_Bps gauge
 # HELP speedtest_latency_seconds Measured latency on last speed test
 # TYPE speedtest_latency_seconds gauge
@@ -84,7 +91,9 @@ scrape_configs
 # TYPE speedtest_scrape_duration_seconds gauge
 # HELP speedtest_up Was the last speedtest successful.
 # TYPE speedtest_up gauge
-# HELP speedtest_upload_speed_Bps Last upload speedtest result
+# HELP speedtest_upload_bytes_per_second Last upload speedtest result in bytes per second
+# TYPE speedtest_upload_bytes_per_second gauge
+# HELP speedtest_upload_speed_Bps DEPRECATED: last upload speedtest result as megabits/s * 2^20 (kept for backward compatibility, use speedtest_upload_bytes_per_second)
 # TYPE speedtest_upload_speed_Bps gauge
 ```
 ## Example Grafana Dashboard:
@@ -92,5 +101,5 @@ scrape_configs
 https://grafana.com/grafana/dashboards/14336
 
 <p align="center">
-	<img src="https://github.com/danopstech/speedtest_exporter/raw/main/.docs/assets/screenshot.jpg" width="95%">
+	<img src="https://github.com/shadowzen-labs/speedtest_exporter/raw/main/.docs/assets/screenshot.jpg" width="95%">
 </p>
