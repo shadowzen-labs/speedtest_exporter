@@ -1,11 +1,15 @@
+version: 2
+
 project_name: speedtest_exporter
 
 before:
   hooks:
     - go mod tidy
     - go test ./...
+
 builds:
   - main: ./cmd/speedtest_exporter/main.go
+    binary: speedtest_exporter
     env:
       - CGO_ENABLED=0
     goos:
@@ -14,78 +18,49 @@ builds:
       - darwin
     goarch:
       - amd64
-      - 386
-      - arm
       - arm64
-    goarm:
-      - 7
 
 archives:
-  - name_template: "{{ .ProjectName }}_v{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
-    replacements:
-      darwin: Darwin
-      linux: Linux
-      windows: Windows
-      386: i386
-      amd64: x86_64
+  - name_template: "{{ .ProjectName }}_v{{ .Version }}_{{ title .Os }}_{{ if eq .Arch \"amd64\" }}x86_64{{ else }}{{ .Arch }}{{ end }}"
+    formats:
+      - tar.gz
     format_overrides:
       - goos: windows
-        format: zip
+        formats:
+          - zip
     files:
-      - none*
+      - LICENSE
+      - README.md
 
 checksum:
-  name_template: 'checksums.txt'
+  name_template: checksums.txt
 
 dockers:
   - image_templates:
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-amd64
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-amd64
-    use_buildx: true
+      - ghcr.io/shadowzen-labs/{{ .ProjectName }}:v{{ .Version }}-amd64
+    use: buildx
     dockerfile: Dockerfile
+    goos: linux
+    goarch: amd64
     build_flag_templates:
-      - "--platform=linux/amd64"
+      - --platform=linux/amd64
 
   - image_templates:
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-arm7
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-arm7
-    use_buildx: true
+      - ghcr.io/shadowzen-labs/{{ .ProjectName }}:v{{ .Version }}-arm64
+    use: buildx
     dockerfile: Dockerfile
-    goarch: arm
-    goarm: 7
-    build_flag_templates:
-      - "--platform=linux/arm/v7"
-
-  - image_templates:
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-arm64
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-arm64
-    use_buildx: true
-    dockerfile: Dockerfile
+    goos: linux
     goarch: arm64
     build_flag_templates:
-      - "--platform=linux/arm64/v8"
+      - --platform=linux/arm64
 
 docker_manifests:
-  # github
-  - name_template: ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}
+  - name_template: ghcr.io/shadowzen-labs/{{ .ProjectName }}:v{{ .Version }}
     image_templates:
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-amd64
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-arm64
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-arm7
-  - name_template: ghcr.io/danopstech/{{.ProjectName}}:latest
-    image_templates:
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-amd64
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-arm64
-      - ghcr.io/danopstech/{{.ProjectName}}:v{{ .Version }}-arm7
+      - ghcr.io/shadowzen-labs/{{ .ProjectName }}:v{{ .Version }}-amd64
+      - ghcr.io/shadowzen-labs/{{ .ProjectName }}:v{{ .Version }}-arm64
 
-  # dockerhub
-  - name_template: danopstech/{{.ProjectName}}:v{{ .Version }}
+  - name_template: ghcr.io/shadowzen-labs/{{ .ProjectName }}:latest
     image_templates:
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-amd64
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-arm64
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-arm7
-  - name_template: danopstech/{{.ProjectName}}:latest
-    image_templates:
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-amd64
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-arm64
-      - danopstech/{{.ProjectName}}:v{{ .Version }}-arm7
+      - ghcr.io/shadowzen-labs/{{ .ProjectName }}:v{{ .Version }}-amd64
+      - ghcr.io/shadowzen-labs/{{ .ProjectName }}:v{{ .Version }}-arm64
