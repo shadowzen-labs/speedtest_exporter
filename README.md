@@ -15,8 +15,10 @@ A [Speedtest](https://www.speedtest.net) exporter for Prometheus.
 ![os/arch](https://img.shields.io/badge/os%2Farch-arm64-yellow)
 [![Go Report Card](https://goreportcard.com/badge/github.com/shadowzen-labs/speedtest_exporter)](https://goreportcard.com/report/github.com/shadowzen-labs/speedtest_exporter)
 
-This fork keeps the exporter current with recent `speedtest-go` releases and
-publishes maintained binaries and GHCR container images.
+This is a maintained fork of [`danopstech/speedtest_exporter`](https://github.com/danopstech/speedtest_exporter),
+originally created by [Daniel Willcocks](https://github.com/dwillcocks) and released under
+the GNU GPL v3. This fork keeps the exporter current with recent `speedtest-go` releases
+and publishes maintained binaries and GHCR container images.
 
 ## Usage:
 
